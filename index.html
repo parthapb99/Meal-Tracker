@@ -1,0 +1,899 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+  <base target="_top">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=0">
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <style>
+    /* BASIC SETUP */
+    :root {
+      --primary: #FF7043;
+      --dark: #2c3e50;
+      --bg: #F4F7F6;
+      --green: #2ecc71;
+      --red: #e74c3c;
+      --white: #ffffff;
+    }
+
+    body {
+      font-family: 'Poppins', sans-serif;
+      background: var(--bg);
+      margin: 0;
+      display: flex;
+      justify-content: center;
+      min-height: 100vh;
+      overflow-x: hidden;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .app {
+      width: 100%;
+      max-width: 420px;
+      background: var(--white);
+      height: 100vh;
+      display: flex;
+      flex-direction: column;
+      overflow-y: auto;
+      position: relative;
+      box-shadow: 0 0 25px rgba(0, 0, 0, 0.05);
+    }
+
+    /* TOAST NOTIFICATION */
+    #toast-box {
+      visibility: hidden;
+      min-width: 250px;
+      background-color: #71b134;
+      color: #fff;
+      text-align: center;
+      border-radius: 50px;
+      padding: 10px 20px;
+      position: fixed;
+      z-index: 9999;
+      left: 50%;
+      bottom: 30px;
+      transform: translateX(-50%);
+      font-size: 13px;
+      box-shadow: 0 5px 15px rgba(0, 0, 0, 0.3);
+      opacity: 0;
+      transition: opacity 0.3s, bottom 0.3s;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+    }
+
+    #toast-box.show {
+      visibility: visible;
+      opacity: 1;
+      bottom: 50px;
+    }
+
+    #toast-box.success {
+      background-color: #222;
+      border-left: 5px solid var(--green);
+    }
+
+    #toast-box.error {
+      background-color: #222;
+      border-left: 5px solid var(--red);
+    }
+
+    /* AUTH SCREEN */
+    .auth-container {
+      padding: 40px;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+    }
+
+    .auth-header {
+      text-align: center;
+      margin-bottom: 30px;
+    }
+
+    .auth-header i {
+      font-size: 50px;
+      color: var(--primary);
+      margin-bottom: 10px;
+    }
+
+    .auth-title {
+      color: var(--dark);
+      font-size: 22px;
+      font-weight: 700;
+    }
+
+    input {
+      width: 100%;
+      padding: 16px;
+      margin: 8px 0;
+      border: 1px solid #eee;
+      border-radius: 12px;
+      background: #fafafa;
+      font-size: 14px;
+      box-sizing: border-box;
+      outline: none;
+      transition: 0.3s;
+      color: #333;
+    }
+
+    input:focus {
+      background: #fff;
+      border-color: var(--primary);
+    }
+
+    .btn-main {
+      width: 100%;
+      padding: 16px;
+      background: var(--primary);
+      color: white;
+      border: none;
+      border-radius: 12px;
+      font-weight: 600;
+      font-size: 15px;
+      cursor: pointer;
+      margin-top: 20px;
+      box-shadow: 0 5px 15px rgba(255, 112, 67, 0.3);
+      transition: 0.2s;
+    }
+
+    .btn-main:active {
+      transform: scale(0.98);
+    }
+
+    .btn-main:disabled {
+      background: #ccc;
+      cursor: not-allowed;
+      box-shadow: none;
+    }
+
+    .link {
+      text-align: center;
+      color: #888;
+      margin-top: 15px;
+      font-size: 13px;
+      cursor: pointer;
+    }
+
+    .forgot-link {
+      text-align: right;
+      font-size: 12px;
+      color: var(--primary);
+      margin-top: -5px;
+      cursor: pointer;
+      display: block;
+      width: 100%;
+    }
+
+    /* HEADER */
+    .header {
+      background: var(--primary);
+      padding: 35px 25px 60px 25px;
+      color: white;
+      border-bottom-left-radius: 35px;
+      border-bottom-right-radius: 35px;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      position: relative;
+      z-index: 10;
+    }
+
+    .user-info h1 {
+      margin: 5px 0 0 0;
+      font-size: 24px;
+      text-transform: uppercase;
+      font-weight: 700;
+    }
+
+    .settings-btn {
+      font-size: 20px;
+      cursor: pointer;
+      background: rgba(255, 255, 255, 0.25);
+      width: 40px;
+      height: 40px;
+      border-radius: 12px;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      transition: 0.2s;
+    }
+
+    .settings-btn:active {
+      transform: scale(0.9);
+    }
+
+    /* DROPDOWN MENU */
+    .dropdown-menu {
+      position: absolute;
+      top: 85px;
+      right: 25px;
+      background: white;
+      border-radius: 15px;
+      box-shadow: 0 10px 40px rgba(32, 207, 25, 0.2);
+      width: 220px;
+      display: none;
+      z-index: 5000;
+      border: 1px solid #f0f0f0;
+      animation: fadeIn 0.2s ease;
+    }
+
+    .dropdown-menu::before {
+      content: '';
+      position: absolute;
+      top: -6px;
+      right: 15px;
+      width: 12px;
+      height: 12px;
+      background: white;
+      transform: rotate(45deg);
+      border-left: 1px solid #f0f0f0;
+      border-top: 1px solid #f0f0f0;
+    }
+
+    .menu-item {
+      padding: 16px 20px;
+      color: #444;
+      font-size: 14px;
+      cursor: pointer;
+      border-bottom: 1px solid #f5f5f5;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      transition: 0.2s;
+    }
+
+    .menu-item:first-child {
+      border-top-left-radius: 15px;
+      border-top-right-radius: 15px;
+    }
+
+    .menu-item:last-child {
+      border-bottom: none;
+      border-bottom-left-radius: 15px;
+      border-bottom-right-radius: 15px;
+    }
+
+    .menu-item:hover {
+      background: #f9f9f9;
+      color: var(--primary);
+    }
+
+    .menu-item.logout {
+      color: var(--red);
+      font-weight: 600;
+      background: #fff5f5;
+    }
+
+    /* NAVIGATION */
+    .nav-container {
+      margin-top: -30px;
+      padding: 0 20px;
+      position: relative;
+      z-index: 20;
+    }
+
+    .nav {
+      background: white;
+      padding: 6px;
+      border-radius: 15px;
+      display: flex;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.08);
+      justify-content: space-between;
+    }
+
+    .nav-item {
+      padding: 10px 0;
+      width: 33%;
+      text-align: center;
+      color: #aaa;
+      font-weight: 600;
+      font-size: 11px;
+      cursor: pointer;
+      border-radius: 12px;
+      transition: 0.3s;
+    }
+
+    .nav-item.active {
+      background: var(--primary);
+      color: white;
+      box-shadow: 0 4px 15px rgba(255, 112, 67, 0.3);
+    }
+
+    /* CONTENT */
+    .content {
+      padding: 25px 20px;
+      flex-grow: 1;
+      padding-bottom: 10px;
+    }
+
+    /* ATTENDANCE */
+    .status-row {
+      display: flex;
+      gap: 15px;
+      margin-bottom: 20px;
+      margin-top: 10px;
+    }
+
+    .status-card {
+      flex: 1;
+      background: white;
+      padding: 20px 10px;
+      border-radius: 15px;
+      text-align: center;
+      cursor: pointer;
+      border: 2px solid transparent;
+      transition: 0.2s;
+      box-shadow: 0 2px 2px 0 rgba(0, 0, 0, 0.749);
+    }
+
+    .status-card i {
+      font-size: 28px;
+      color: #ddd;
+      margin-bottom: 8px;
+      display: block;
+    }
+
+    .status-card span {
+      font-weight: 700;
+      color: #aaa;
+      font-size: 12px;
+    }
+
+    .status-card.present.active {
+      background: #e8f5e9;
+      border-color: var(--green);
+    }
+
+    .status-card.present.active i,
+    .status-card.present.active span {
+      color: var(--green);
+    }
+
+    .status-card.absent.active {
+      background: #ffebee;
+      border-color: var(--red);
+    }
+
+    .status-card.absent.active i,
+    .status-card.absent.active span {
+      color: var(--red);
+    }
+
+    .status-card.locked {
+      opacity: 0.5;
+      filter: grayscale(1);
+      pointer-events: none;
+    }
+
+    textarea {
+      width: 100%;
+      height: 90px;
+      padding: 15px;
+      border-radius: 15px;
+      border: 1px solid #eee;
+      background: #fff;
+      font-family: inherit;
+      resize: none;
+      box-sizing: border-box;
+      margin-bottom: 10px;
+      outline: none;
+    }
+
+    textarea:focus {
+      border-color: var(--primary);
+    }
+
+    .time-info {
+      text-align: center;
+      font-size: 11px;
+      color: #999;
+      margin-bottom: 15px;
+      background: white;
+      padding: 8px;
+      border-radius: 10px;
+      border: 1px dashed #eee;
+    }
+
+    /* LIST VIEW */
+    .list-card {
+      background: white;
+      padding: 15px;
+      border-radius: 15px;
+      margin-bottom: 12px;
+      box-shadow: 0 3px 10px rgba(0, 0, 0, 0.02);
+      border-left: 5px solid transparent;
+    }
+
+    .list-card.Present {
+      border-left-color: var(--green);
+    }
+
+    .list-card.Absent {
+      border-left-color: var(--red);
+    }
+
+    .list-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 5px;
+    }
+
+    .list-name {
+      font-weight: 700;
+      font-size: 14px;
+      color: var(--dark);
+    }
+
+    .tag {
+      padding: 3px 10px;
+      border-radius: 20px;
+      font-size: 10px;
+      font-weight: 700;
+      text-transform: uppercase;
+    }
+
+    .tag.Present {
+      background: #e8f5e9;
+      color: var(--green);
+    }
+
+    .tag.Absent {
+      background: #ffebee;
+      color: var(--red);
+    }
+
+    .list-time {
+      font-size: 11px;
+      color: #999;
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      margin-bottom: 5px;
+    }
+
+    .list-comment {
+      background: #f9f9f9;
+      padding: 8px;
+      border-radius: 8px;
+      font-size: 12px;
+      color: #555;
+      font-style: italic;
+    }
+
+    /* PAYMENT */
+    .refresh-bar {
+      display: flex;
+      justify-content: flex-end;
+      margin-bottom: 10px;
+    }
+
+    .refresh-btn {
+      background: white;
+      border: none;
+      padding: 6px 12px;
+      border-radius: 20px;
+      color: var(--primary);
+      cursor: pointer;
+      font-size: 11px;
+      font-weight: 600;
+      box-shadow: 0 2px 5px rgba(0, 0, 0, 0.05);
+    }
+
+    .pay-card {
+      background: white;
+      border-radius: 15px;
+      padding: 18px;
+      margin-bottom: 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.02);
+    }
+
+    .total-box {
+      background: var(--dark);
+      color: white;
+      padding: 30px 20px;
+      border-radius: 20px;
+      text-align: center;
+      margin-top: 20px;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.2);
+    }
+
+    .text-green {
+      color: var(--green);
+      font-weight: 700;
+    }
+
+    .text-red {
+      color: var(--red);
+      font-weight: 700;
+    }
+
+    /* MODAL */
+    .modal-overlay {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(0, 0, 0, 0.5);
+      z-index: 6000;
+      display: none;
+      justify-content: center;
+      align-items: center;
+      backdrop-filter: blur(2px);
+    }
+
+    .admin-login-btn {
+      position: absolute;
+      top: 20px;
+      /* উপর থেকে দূরত্ব */
+      right: 30px;
+      /* ডান দিক থেকে দূরত্ব */
+      text-decoration: none;
+      /* লিঙ্কের নিচের দাগ সরানোর জন্য */
+
+      /* বাটনের ডিজাইন */
+      padding: 5px 10px;
+      border: 2px solid #FF7F50;
+      color: #FF7F50;
+      border-radius: 25px;
+      font-weight: bold;
+      font-family: sans-serif;
+      font-size: 10px;
+      transition: 0.3s;
+    }
+
+    .admin-login-btn:hover {
+      background-color: #FF7F50;
+      color: white;
+    }
+
+    .modal {
+      background: white;
+      padding: 25px;
+      border-radius: 20px;
+      width: 85%;
+      max-width: 320px;
+      text-align: center;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.2);
+    }
+
+    .modal h3 {
+      margin-top: 0;
+      color: var(--dark);
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    #time-warning {
+      background: #fff3cd;
+      color: #856404;
+      padding: 10px;
+      font-size: 11px;
+      text-align: center;
+      border-radius: 10px;
+      margin-bottom: 15px;
+      display: none;
+      border: 1px solid #ffeeba;
+      font-weight: 600;
+    }
+
+    @keyframes fadeIn {
+      from {
+        opacity: 0;
+        transform: translateY(-10px);
+      }
+
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+  <div class="app">
+
+    <div id="auth-screen">
+      <div>
+        <div style="font-size: 10px; color: #bbb;padding: 10px; margin-bottom: 2px;">V 1.0</div>
+        <a href="https://meal-tracker-binary-bandits.web.app/Admin.html" class="admin-login-btn">Admin Login</a>
+      </div>
+      <div class="auth-container">
+        <div class="auth-header">
+          <i class="fas fa-utensils"></i>
+
+          <div class="auth-title">Meal Tracker</div>
+        </div>
+        <div id="loginForm">
+          <input type="text" id="l-user" placeholder="Username">
+          <input type="password" id="l-pass" placeholder="Password">
+          <div class="forgot-link" onclick="forgotPass()">Forgot Password?</div>
+          <button class="btn-main" onclick="apiLogin()">LOG IN</button>
+          <div class="link" onclick="toggleAuth()">Create an Account</div>
+        </div>
+        <div id="registerForm" class="hidden">
+          <input type="text" id="r-name" placeholder="Full Name">
+          <input type="text" id="r-user" placeholder="Username">
+          <input type="password" id="r-pass" placeholder="Password">
+          <button class="btn-main" onclick="apiRegister()">REGISTER</button>
+          <div class="link" onclick="toggleAuth()">Back to Login</div>
+        </div>
+      </div>
+    </div>
+
+    <div id="dashboard" class="hidden">
+      <div class="header">
+        <div class="user-info">
+          <i class="fas fa-utensils"></i>
+          <small>HELLO..</small>
+          <h1 id="user-display">USER</h1>
+        </div>
+        <div class="settings-btn" onclick="toggleMenu()">
+          <i class="fas fa-cog" style="color:white;"></i>
+        </div>
+      </div>
+
+      <div id="settings-menu" class="dropdown-menu">
+        <div class="menu-item" onclick="openPassModal()">
+          <i class="fas fa-key"></i> Change Password
+        </div>
+        <div class="menu-item logout" onclick="logout()">
+          <i class="fas fa-power-off"></i> Logout
+        </div>
+      </div>
+
+      <div class="nav-container">
+        <div class="nav">
+          <div class="nav-item active" id="tab-att" onclick="switchTab('att')">ATTENDANCE</div>
+          <div class="nav-item" id="tab-list" onclick="switchTab('list')">VIEW LIST</div>
+          <div class="nav-item" id="tab-pay" onclick="switchTab('pay')">PAYMENT</div>
+        </div>
+      </div>
+
+      <div class="content">
+        <div id="view-att">
+          <div id="time-warning"><i class="fas fa-lock"></i> Booking Closed Now</div>
+          <div class="time-info">Booking OFF: 7:30-9:00 AM & 5:30-7:00 PM</div>
+
+          <div class="status-row">
+            <div class="status-card present" id="btn-present" onclick="selectStatus('Present')">
+              <i class="fas fa-check-circle"></i> <span>PRESENT</span>
+            </div>
+            <div class="status-card absent" id="btn-absent" onclick="selectStatus('Absent')">
+              <i class="fas fa-times-circle"></i> <span>ABSENT</span>
+            </div>
+          </div>
+          <textarea id="comment-box" placeholder="Write a comment..."></textarea>
+          <button class="btn-main" id="submit-btn" onclick="apiUpdate()">UPDATE STATUS</button>
+        </div>
+
+        <div id="view-list" class="hidden">
+          <div id="list-container">Loading...</div>
+        </div>
+
+        <div id="view-pay" class="hidden">
+          <div class="refresh-bar"><button class="refresh-btn" onclick="loadPay()"><i class="fas fa-sync-alt"></i>
+              Refresh</button></div>
+          <div id="pay-content">Loading...</div>
+          <div style="text-align: center; font-size: 11px; color: #999; margin-top: 20px; font-style: italic;">
+            <i class="fas fa-info-circle"></i> Note: Payment status may take up to 24 hours to update.
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div id="pass-modal" class="modal-overlay">
+      <div class="modal">
+        <h3>Change Password</h3>
+        <input type="password" id="old-pass" placeholder="Old Password">
+        <input type="password" id="new-pass" placeholder="New Password">
+        <input type="password" id="conf-pass" placeholder="Confirm New Password">
+        <button class="btn-main" onclick="apiChangePass()">UPDATE</button>
+        <div class="link" onclick="closePassModal()" style="color:var(--red);">Cancel</div>
+      </div>
+    </div>
+
+    <div id="toast-box"><i class="fas fa-info-circle"></i> <span id="toast-msg">Message</span></div>
+    <div
+      style="text-align: center; font-size: 10px; color: #aaa; padding: 20px 10px; margin-top: auto; border-top: 1px solid #f0f0f0;">
+      Developed and managed by NAD Pvt. Ltd. | Developer: Partha Pratim Biswas
+    </div>
+  </div>
+
+  <script>
+    // ⚠️⚠️ PASTE YOUR API URL HERE ⚠️⚠️
+    const API_URL = "https://script.google.com/macros/s/AKfycbwH1P33iOqFifARAwotqHYiWaDah-92kpxemTCtUwQ-Pi4ytCAEMA31qWFacDxAa2I0/exec";
+
+    let currentUser = {};
+    let selectedStatus = "";
+
+    // 1. AUTO LOGIN LOGIC (Local Storage)
+    window.onload = function () {
+      const savedUser = localStorage.getItem("mealUser");
+      if (savedUser) {
+        currentUser = JSON.parse(savedUser);
+        document.getElementById('user-display').innerText = currentUser.name;
+        document.getElementById('auth-screen').classList.add('hidden');
+        document.getElementById('dashboard').classList.remove('hidden');
+        showToast("Welcome back!", "default");
+      }
+    };
+
+    function showToast(msg, type = 'default') {
+      const toast = document.getElementById('toast-box');
+      document.getElementById('toast-msg').innerText = msg;
+      toast.className = 'show ' + type;
+      setTimeout(() => { toast.className = toast.className.replace('show', ''); }, 3000);
+    }
+
+    function forgotPass() { alert("Please contact your Developer or Meal Manager to reset your password."); }
+
+    function toggleAuth() {
+      document.getElementById('loginForm').classList.toggle('hidden');
+      document.getElementById('registerForm').classList.toggle('hidden');
+    }
+
+    function toggleMenu() {
+      const menu = document.getElementById('settings-menu');
+      menu.style.display = (menu.style.display === 'block') ? 'none' : 'block';
+    }
+
+    document.addEventListener('click', function (e) {
+      const menu = document.getElementById('settings-menu');
+      const btn = document.querySelector('.settings-btn');
+      if (menu.style.display === 'block' && !menu.contains(e.target) && !btn.contains(e.target)) {
+        menu.style.display = 'none';
+      }
+    });
+
+    function switchTab(t) {
+      document.querySelectorAll('.nav-item').forEach(e => e.classList.remove('active'));
+      document.getElementById('tab-' + t).classList.add('active');
+      ['att', 'list', 'pay'].forEach(id => document.getElementById('view-' + id).classList.add('hidden'));
+      document.getElementById('view-' + t).classList.remove('hidden');
+      if (t === 'list') loadList();
+      if (t === 'pay') loadPay();
+    }
+
+    function selectStatus(s) {
+      selectedStatus = s;
+      document.querySelectorAll('.status-card').forEach(e => e.classList.remove('active'));
+      document.getElementById(s === 'Present' ? 'btn-present' : 'btn-absent').classList.add('active');
+    }
+
+    // 2. LOGOUT LOGIC
+    function logout() {
+      localStorage.removeItem("mealUser"); // Clear data
+      location.reload();
+    }
+
+    function openPassModal() {
+      document.getElementById('old-pass').value = "";
+      document.getElementById('new-pass').value = "";
+      document.getElementById('conf-pass').value = "";
+      document.getElementById('pass-modal').style.display = 'flex';
+      document.getElementById('settings-menu').style.display = 'none';
+    }
+    function closePassModal() { document.getElementById('pass-modal').style.display = 'none'; }
+
+    setInterval(() => {
+      const now = new Date();
+      const min = now.getHours() * 60 + now.getMinutes();
+      const isLocked = (min >= 450 && min <= 540) || (min >= 1050 && min <= 1140);
+      document.getElementById('time-warning').style.display = isLocked ? 'block' : 'none';
+      const subBtn = document.getElementById('submit-btn');
+      subBtn.disabled = isLocked;
+      if (isLocked) document.querySelectorAll('.status-card').forEach(e => e.classList.add('locked'));
+      else document.querySelectorAll('.status-card').forEach(e => e.classList.remove('locked'));
+    }, 1000);
+
+    async function postData(action, payload) {
+      payload.action = action;
+      try {
+        const res = await fetch(API_URL, { method: "POST", body: JSON.stringify(payload) });
+        return await res.json();
+      } catch (err) { showToast("Connection Failed!", "error"); }
+    }
+
+    async function apiLogin() {
+      const u = document.getElementById('l-user').value;
+      const p = document.getElementById('l-pass').value;
+      showToast("Checking...", "default");
+      const res = await postData("login", { loginUsername: u, loginPassword: p });
+      if (res.status === "Success") {
+        currentUser = res;
+        // 3. SAVE DATA ON SUCCESS
+        localStorage.setItem("mealUser", JSON.stringify(res));
+
+        document.getElementById('user-display').innerText = res.name;
+        document.getElementById('auth-screen').classList.add('hidden');
+        document.getElementById('dashboard').classList.remove('hidden');
+      } else {
+        showToast("Wrong Credentials", "error");
+      }
+    }
+
+    async function apiRegister() {
+      const res = await postData("register", {
+        fullname: document.getElementById('r-name').value,
+        username: document.getElementById('r-user').value,
+        password: document.getElementById('r-pass').value
+      });
+      showToast(res.msg, res.type);
+      if (res.type === "success") toggleAuth();
+    }
+
+    async function apiUpdate() {
+      if (!selectedStatus) return showToast("Select Present or Absent!", "error");
+      document.getElementById('submit-btn').innerText = "Updating...";
+      const res = await postData("update", {
+        username: currentUser.username,
+        status: selectedStatus,
+        comment: document.getElementById('comment-box').value
+      });
+      showToast(res.msg, res.type);
+      document.getElementById('submit-btn').innerText = "UPDATE STATUS";
+    }
+
+    async function apiChangePass() {
+      const oldP = document.getElementById('old-pass').value;
+      const newP = document.getElementById('new-pass').value;
+      const confP = document.getElementById('conf-pass').value;
+      if (!oldP || !newP) return showToast("Fill all fields", "error");
+      if (newP !== confP) return showToast("New passwords do not match!", "error");
+      const res = await postData("changePass", { username: currentUser.username, oldPass: oldP, newPass: newP });
+      showToast(res.msg, res.type);
+      if (res.type === 'success') closePassModal();
+    }
+
+    async function loadList() {
+      document.getElementById('list-container').innerHTML = '<div style="text-align:center;color:#999;margin-top:30px;"><i class="fas fa-spinner fa-spin"></i> Loading...</div>';
+      const data = await postData("getList", {});
+      let html = "";
+      data.forEach(r => {
+        let tagClass = r.status === 'Present' ? 'Present' : (r.status === 'Absent' ? 'Absent' : '');
+        html += `
+        <div class="list-card ${tagClass}">
+          <div class="list-top">
+            <span class="list-name">${r.name}</span>
+            <span class="tag ${tagClass}">${r.status}</span>
+          </div>
+          <div class="list-time"><i class="far fa-clock"></i> ${r.time}</div>
+          ${r.comment ? `<div class="list-comment">"${r.comment}"</div>` : ''}
+        </div>`;
+      });
+      document.getElementById('list-container').innerHTML = html;
+    }
+
+    async function loadPay() {
+      document.getElementById('pay-content').innerHTML = '<div style="text-align:center;color:#999;margin-top:30px;"><i class="fas fa-spinner fa-spin"></i> Fetching...</div>';
+      const d = await postData("getPayment", { username: currentUser.username });
+      if (!d.found) {
+        document.getElementById('pay-content').innerHTML = "<p style='text-align:center; color:#888;'>No payment record found.</p>";
+        return;
+      }
+      let statusClass = d.status.toLowerCase() === 'paid' ? 'text-green' : 'text-red';
+      let html = `
+      <div class="pay-card"><span style="color:#666; font-weight:600;">Status</span><span class="${statusClass}">${d.status}</span></div>
+      <div class="pay-card"><span style="color:#666; font-weight:600;">Due 1</span><span class="text-red">${d.due1}</span></div>
+      <div class="pay-card"><span style="color:#666; font-weight:600;">Due 2</span><span class="text-red">${d.due2}</span></div>
+      <div class="total-box"><small style="opacity:0.7">TOTAL DUE</small><h1>${d.total}</h1></div>`;
+      document.getElementById('pay-content').innerHTML = html;
+    }
+  </script>
+</body>
+
+</html>

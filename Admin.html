@@ -1,0 +1,484 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+    <meta charset="utf-8">
+    <title>Meal Admin Panel</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        /* CSS STYLES */
+        :root {
+            --primary: #2c3e50;
+            --accent: #FF7043;
+            --bg: #f3f4f6;
+            --white: #ffffff;
+            --green: #27ae60;
+            --red: #c0392b;
+        }
+
+        body {
+            font-family: 'Poppins', sans-serif;
+            background: var(--bg);
+            margin: 0;
+            display: flex;
+            justify-content: center;
+            min-height: 100vh;
+        }
+
+        .app {
+            width: 100%;
+            max-width: 500px;
+            background: var(--white);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            box-shadow: 0 0 20px rgba(0, 0, 0, 0.1);
+        }
+
+        /* LOGIN */
+        #admin-login {
+            padding: 40px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            height: 100vh;
+            text-align: center;
+        }
+
+        h2 {
+            color: var(--primary);
+            margin-bottom: 5px;
+        }
+
+        small {
+            color: #888;
+            margin-bottom: 30px;
+            display: block;
+        }
+
+        input,
+        select {
+            width: 100%;
+            padding: 15px;
+            margin: 10px 0;
+            border: 1px solid #ddd;
+            border-radius: 10px;
+            box-sizing: border-box;
+            outline: none;
+            transition: 0.3s;
+            background: white;
+        }
+
+        input:focus {
+            border-color: var(--accent);
+        }
+
+        .btn {
+            width: 100%;
+            padding: 15px;
+            background: var(--primary);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-weight: 600;
+            cursor: pointer;
+            margin-top: 20px;
+            font-size: 16px;
+        }
+
+        .btn-update {
+            background: var(--accent);
+        }
+
+        /* DASHBOARD */
+        .header {
+            background: var(--primary);
+            padding: 20px;
+            color: white;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logout-btn {
+            background: rgba(255, 255, 255, 0.2);
+            padding: 8px 15px;
+            border-radius: 20px;
+            cursor: pointer;
+            font-size: 12px;
+        }
+
+        .nav {
+            display: flex;
+            background: white;
+            padding: 10px;
+            border-bottom: 1px solid #eee;
+        }
+
+        .nav-item {
+            flex: 1;
+            text-align: center;
+            padding: 10px;
+            font-weight: 600;
+            color: #888;
+            cursor: pointer;
+            border-radius: 8px;
+        }
+
+        .nav-item.active {
+            background: var(--bg);
+            color: var(--primary);
+        }
+
+        .content {
+            padding: 20px;
+            flex-grow: 1;
+            overflow-y: auto;
+        }
+
+        /* CARDS */
+        .card {
+            background: white;
+            padding: 20px;
+            border-radius: 15px;
+            border: 1px solid #eee;
+            margin-bottom: 20px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.03);
+        }
+
+        .label {
+            font-size: 12px;
+            font-weight: bold;
+            color: #7f8c8d;
+            margin-bottom: 5px;
+            display: block;
+            text-transform: uppercase;
+        }
+
+        .row {
+            display: flex;
+            gap: 15px;
+        }
+
+        .col {
+            flex: 1;
+        }
+
+        /* INFO BOX (NEW) */
+        .info-box {
+            background: #f8f9fa;
+            border-left: 5px solid var(--primary);
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            display: none;
+        }
+
+        .info-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 5px;
+        }
+
+        .info-total {
+            font-size: 24px;
+            font-weight: bold;
+            color: var(--primary);
+        }
+
+        .info-status {
+            padding: 5px 10px;
+            border-radius: 15px;
+            font-size: 11px;
+            font-weight: bold;
+            text-transform: uppercase;
+        }
+
+        .status-paid {
+            background: #e8f5e9;
+            color: var(--green);
+        }
+
+        .status-unpaid {
+            background: #ffebee;
+            color: var(--red);
+        }
+
+        .info-details {
+            font-size: 12px;
+            color: #666;
+        }
+
+        .grid-btns {
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr;
+            gap: 10px;
+            margin-top: 15px;
+        }
+
+        .btn-sm {
+            padding: 12px;
+            border: none;
+            border-radius: 8px;
+            font-weight: 600;
+            cursor: pointer;
+            color: white;
+            font-size: 13px;
+        }
+
+        .btn-g {
+            background: var(--green);
+        }
+
+        .btn-r {
+            background: var(--red);
+        }
+
+        .btn-b {
+            background: #3498db;
+        }
+
+        .hidden {
+            display: none !important;
+        }
+
+        #loader {
+            text-align: center;
+            color: var(--accent);
+            display: none;
+            margin: 10px 0;
+        }
+
+        #toast {
+            visibility: hidden;
+            min-width: 200px;
+            background-color: #333;
+            color: #fff;
+            text-align: center;
+            border-radius: 50px;
+            padding: 12px;
+            position: fixed;
+            z-index: 1000;
+            left: 50%;
+            bottom: 30px;
+            transform: translateX(-50%);
+            opacity: 0;
+            transition: 0.3s;
+        }
+
+        #toast.show {
+            visibility: visible;
+            opacity: 1;
+            bottom: 50px;
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="app">
+
+        <div id="admin-login">
+            <i class="fas fa-user-shield" style="font-size: 60px; color: var(--primary); margin-bottom: 20px;"></i>
+            <h2>Admin Panel</h2>
+            <input type="password" id="adm-pass" placeholder="Enter Admin Password">
+            <button class="btn" onclick="checkLogin()">ACCESS PANEL</button>
+        </div>
+
+        <div id="dashboard" class="hidden">
+            <div class="header">
+
+                <div>
+                    <div style="font-size: 10px; color: #bbb; margin-bottom: 2px;">V 1.0</div>
+                    <span style="font-weight: bold;">MANAGER MODE</span>
+                </div>
+
+                <div class="logout-btn" onclick="logout()"><i class="fas fa-sign-out-alt"></i> Logout</div>
+            </div>
+
+            <div class="nav">
+                <div class="nav-item active" onclick="switchTab('pay')" id="nav-pay">Manage Payment</div>
+                <div class="nav-item" onclick="switchTab('att')" id="nav-att">Edit Attendance</div>
+            </div>
+
+            <div class="content">
+                <div id="loader"><i class="fas fa-spinner fa-spin"></i> Processing...</div>
+
+                <div id="view-pay">
+                    <div class="card">
+                        <span class="label">1. Select User</span>
+                        <select id="user-list" onchange="fetchUserPayment()">
+                            <option value="">Loading Users...</option>
+                        </select>
+                    </div>
+
+                    <div id="payment-info-box" class="info-box">
+                        <div class="info-header">
+                            <span style="font-size:12px; font-weight:600; color:#888;">CURRENT STATUS</span>
+                            <span id="disp-status" class="info-status">Loading...</span>
+                        </div>
+                        <div class="info-total" id="disp-total">0</div>
+                        <div class="info-details">
+                            Due 1: <b id="disp-d1">0</b> | Due 2: <b id="disp-d2">0</b>
+                        </div>
+                    </div>
+
+                    <div class="card">
+                        <span class="label">2. Update Info</span>
+                        <div class="row">
+                            <div class="col">
+                                <span class="label">Due 1</span>
+                                <input type="number" id="due1" placeholder="0">
+                            </div>
+                            <div class="col">
+                                <span class="label">Due 2</span>
+                                <input type="number" id="due2" placeholder="0">
+                            </div>
+                        </div>
+                        <span class="label" style="margin-top:10px;">Payment Status</span>
+                        <select id="pay-status">
+                            <option value="Paid">Paid (Green)</option>
+                            <option value="Unpaid">Unpaid (Red)</option>
+                        </select>
+                        <button class="btn btn-update" onclick="updatePayment()">SAVE CHANGES</button>
+                    </div>
+                </div>
+
+                <div id="view-att" class="hidden">
+                    <div class="card">
+                        <span class="label">Select User</span>
+                        <select id="user-list-att"></select>
+                        <div style="margin-top:20px; text-align:center; color:#666; font-size:13px;">Force Update
+                            Status:</div>
+                        <div class="grid-btns">
+                            <button class="btn-sm btn-g" onclick="forceAtt('Present')">PRESENT</button>
+                            <button class="btn-sm btn-r" onclick="forceAtt('Absent')">ABSENT</button>
+                            <button class="btn-sm btn-b" onclick="forceAtt('Not Set')">RESET</button>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+        <div id="toast">Action Successful</div>
+        <div
+            style="text-align: center; font-size: 10px; color: #aaa; padding: 20px 10px; margin-top: auto; border-top: 2px solid #f0f0f0;">
+            Developed and managed by NAD Pvt. Ltd. | Developer: Partha Pratim Biswas
+        </div>
+    </div>
+
+    <script>
+        // ⚠️⚠️ PASTE YOUR API URL HERE ⚠️⚠️
+        const API_URL = "https://script.google.com/macros/s/AKfycbwH1P33iOqFifARAwotqHYiWaDah-92kpxemTCtUwQ-Pi4ytCAEMA31qWFacDxAa2I0/exec";
+
+        // --- LOGIN ---
+        function checkLogin() {
+            if (document.getElementById('adm-pass').value === "Partha@45") {
+                document.getElementById('admin-login').classList.add('hidden');
+                document.getElementById('dashboard').classList.remove('hidden');
+                loadUsers();
+            } else { alert("Wrong Password!"); }
+        }
+        function logout() { location.reload(); }
+
+        function switchTab(t) {
+            document.querySelectorAll('.nav-item').forEach(e => e.classList.remove('active'));
+            document.getElementById('nav-' + t).classList.add('active');
+            document.getElementById('view-pay').classList.add('hidden');
+            document.getElementById('view-att').classList.add('hidden');
+            document.getElementById('view-' + t).classList.remove('hidden');
+        }
+
+        function showToast(msg) {
+            const t = document.getElementById('toast');
+            t.innerText = msg; t.className = "show";
+            setTimeout(() => { t.className = t.className.replace("show", ""); }, 3000);
+        }
+
+        async function postData(action, payload) {
+            document.getElementById('loader').style.display = 'block';
+            payload.action = action;
+            try {
+                const res = await fetch(API_URL, { method: "POST", body: JSON.stringify(payload) });
+                const data = await res.json();
+                document.getElementById('loader').style.display = 'none';
+                return data;
+            } catch (err) {
+                document.getElementById('loader').style.display = 'none';
+                alert("Error connecting to sheet!");
+            }
+        }
+
+        // 1. Load Users List
+        async function loadUsers() {
+            const users = await postData("adminGetUserList", {});
+            let html = "<option value=''>-- Select User --</option>";
+            users.forEach(u => { html += `<option value="${u.username}">${u.name}</option>`; });
+            document.getElementById('user-list').innerHTML = html;
+            document.getElementById('user-list-att').innerHTML = html;
+        }
+
+        // 2. FETCH CURRENT PAYMENT INFO (NEW FEATURE)
+        async function fetchUserPayment() {
+            const user = document.getElementById('user-list').value;
+            const box = document.getElementById('payment-info-box');
+
+            if (!user) {
+                box.style.display = 'none';
+                return;
+            }
+
+            // Show loading
+            box.style.display = 'block';
+            document.getElementById('disp-total').innerText = "Loading...";
+
+            const res = await postData("getPayment", { username: user });
+
+            if (res.found) {
+                // Update the Info Box
+                document.getElementById('disp-total').innerText = "Total: " + res.total;
+                document.getElementById('disp-d1').innerText = res.due1;
+                document.getElementById('disp-d2').innerText = res.due2;
+
+                const statusEl = document.getElementById('disp-status');
+                statusEl.innerText = res.status;
+                statusEl.className = "info-status " + (res.status === 'Paid' ? 'status-paid' : 'status-unpaid');
+
+                // Auto-fill the input fields for editing
+                document.getElementById('due1').value = res.due1;
+                document.getElementById('due2').value = res.due2;
+                document.getElementById('pay-status').value = res.status;
+            } else {
+                document.getElementById('disp-total').innerText = "No Data Found";
+            }
+        }
+
+        // 3. Update Payment
+        async function updatePayment() {
+            const user = document.getElementById('user-list').value;
+            if (!user) return alert("Select User First");
+
+            const res = await postData("adminUpdatePay", {
+                targetUser: user,
+                status: document.getElementById('pay-status').value,
+                due1: document.getElementById('due1').value || 0,
+                due2: document.getElementById('due2').value || 0
+            });
+            showToast(res.msg);
+            fetchUserPayment(); // Refresh data after save
+        }
+
+        // 4. Update Attendance
+        async function forceAtt(status) {
+            const user = document.getElementById('user-list-att').value;
+            if (!user) return alert("Select User First");
+            const res = await postData("adminUpdateAtt", { targetUser: user, status: status });
+            showToast(res.msg);
+        }
+    </script>
+</body>
+
+</html>
